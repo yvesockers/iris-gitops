@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: iris
+  namespace: iris
+spec:
+  serviceName: iris
+  replicas: 1
+  selector:
+    matchLabels:
+      app: iris
+  template:
+    metadata:
+      labels:
+        app: iris
+    spec:
+      securityContext:
+        fsGroup: 51773          # irisowner-groep, nodig voor schrijfrechten op het volume
+      containers:
+        - name: iris
+          image: containers.intersystems.com/intersystems/iris-community:latest-em
+          ports:
+            - containerPort: 1972    # superserver
+              name: superserver
+            - containerPort: 52773   # web / Management Portal
+              name: web
+          env:
+            - name: ISC_DATA_DIRECTORY
+              value: /durable/iris   # "durable %SYS": data blijft behouden bij herstart
+          volumeMounts:
+            - name: data
+              mountPath: /durable
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "2Gi"
+          readinessProbe:
+            tcpSocket:
+              port: 1972
+            initialDelaySeconds: 30
+            periodSeconds: 10
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 5Gi

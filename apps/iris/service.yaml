@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: iris
+  namespace: iris
+spec:
+  selector:
+    app: iris
+  ports:
+    - name: superserver
+      port: 1972
+      targetPort: 1972
+    - name: web
+      port: 52773
+      targetPort: 52773
