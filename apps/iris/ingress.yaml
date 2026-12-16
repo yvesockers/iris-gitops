@@ -7,7 +7,7 @@ spec:
   rules:
   - http:
       paths:
-      - path: /iris/csp/sys/UtilHome.csp
+      - path: /iris
         pathType: Prefix
         backend:
           service:
